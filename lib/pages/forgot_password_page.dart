@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../database/database_helper.dart';
+import '../utils/email_validator.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_text_field.dart';
+import '../widgets/primary_button.dart';
 import 'login_page.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
@@ -23,11 +27,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     super.dispose();
   }
 
-  bool _isValidEmail(String email) {
-    final regex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-    return regex.hasMatch(email);
-  }
-
   Future<void> _verifikasiPin() async {
     final email = _emailController.text.trim();
     final pin = _pinController.text.trim();
@@ -42,7 +41,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       return;
     }
 
-    if (!_isValidEmail(email)) {
+    if (!isValidEmail(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Format email tidak valid (contoh: nama@email.com)'),
@@ -93,7 +92,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('PIN keamanan salah. Silakan periksa kembali 6 digit PIN kamu.'),
+            content: Text(
+                'PIN keamanan salah. Silakan periksa kembali 6 digit PIN kamu.'),
             backgroundColor: Color(0xFF424242),
           ),
         );
@@ -133,37 +133,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 10),
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        'assets/logomybookgweh-nobg.png',
-                        height: 80,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.menu_book_rounded,
-                          color: primary,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Image.asset(
-                        'assets/LogoTulisan-nobg.png',
-                        height: 48,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Text(
-                          'My Buku Gue',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const AuthHeader(),
                 const SizedBox(height: 28),
                 Text(
                   'Lupa Kata Sandi',
@@ -184,93 +154,53 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ),
                 const SizedBox(height: 24),
 
-                // Email
-                TextField(
+                // email
+                AuthTextField(
                   controller: _emailController,
+                  icon: Icons.mail_outline,
+                  hint: 'Masukkan email kamu',
                   keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.mail_outline, color: Colors.grey),
-                    hintText: 'Masukkan email kamu',
-                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                    filled: true,
-                    fillColor: const Color(0xFFF2F3F5),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
                 ),
                 const SizedBox(height: 14),
 
-                // PIN Keamanan 6 Digit
-                TextField(
+                // pin 6 digit
+                AuthTextField(
                   controller: _pinController,
+                  icon: Icons.dialpad_rounded,
+                  hint: 'Masukkan 6 digit PIN keamanan',
                   keyboardType: TextInputType.number,
                   maxLength: 6,
                   obscureText: _obscurePin,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  buildCounter: (context, {required currentLength, required isFocused, maxLength}) => null,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.dialpad_rounded, color: Colors.grey),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePin ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () => setState(() => _obscurePin = !_obscurePin),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePin ? Icons.visibility_off : Icons.visibility,
+                      color: Colors.grey,
                     ),
-                    hintText: 'Masukkan 6 digit PIN keamanan',
-                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                    filled: true,
-                    fillColor: const Color(0xFFF2F3F5),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePin = !_obscurePin),
                   ),
                 ),
                 const SizedBox(height: 24),
 
-                // Tombol Verifikasi
-                SizedBox(
-                  height: 50,
-                  child: FilledButton(
-                    onPressed: _isLoading ? null : _verifikasiPin,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Lanjut ke Kata Sandi Baru',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                  ),
+                // tombol lanjut
+                PrimaryButton(
+                  text: 'Lanjut ke Kata Sandi Baru',
+                  isLoading: _isLoading,
+                  onPressed: _verifikasiPin,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
                 ),
                 const SizedBox(height: 24),
 
-                // Ingat kata sandi kamu? Masuk
+                // link masuk
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Ingat kata sandi kamu? ',
-                      style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+                      style:
+                          TextStyle(color: Colors.grey.shade700, fontSize: 13),
                     ),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
@@ -354,14 +284,16 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
     setState(() => _isLoading = true);
 
     try {
-      final success = await DatabaseHelper.instance.updatePassword(widget.email, newPassword);
+      final success = await DatabaseHelper.instance
+          .updatePassword(widget.email, newPassword);
       if (!mounted) return;
       setState(() => _isLoading = false);
 
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Kata sandi berhasil diperbarui! Silakan masuk kembali.'),
+            content:
+                Text('Kata sandi berhasil diperbarui! Silakan masuk kembali.'),
             backgroundColor: Color(0xFF424242),
           ),
         );
@@ -393,8 +325,6 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -413,138 +343,69 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 10),
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        'assets/logomybookgweh-nobg.png',
-                        height: 80,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.menu_book_rounded,
-                          color: primary,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Image.asset(
-                        'assets/LogoTulisan-nobg.png',
-                        height: 48,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Text(
-                          'My Buku Gue',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Kata Sandi Baru',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.shade900,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Atur kata sandi baru untuk akun\n${widget.email}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: Colors.grey.shade600,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
+                const AuthHeader(),
+                const SizedBox(height: 20),
+                Text(
+                  'Kata Sandi Baru',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Atur kata sandi baru untuk akun\n${widget.email}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: Colors.grey.shade600,
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 32),
 
-                // Kata Sandi Baru
-                TextField(
+                // kata sandi baru
+                AuthTextField(
                   controller: _newPasswordController,
+                  icon: Icons.lock_outline,
+                  hint: 'Kata sandi baru (min. 6 karakter)',
                   obscureText: _obscureNew,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscureNew ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () => setState(() => _obscureNew = !_obscureNew),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureNew ? Icons.visibility_off : Icons.visibility,
+                      color: Colors.grey,
                     ),
-                    hintText: 'Kata sandi baru (min. 6 karakter)',
-                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                    filled: true,
-                    fillColor: const Color(0xFFF2F3F5),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscureNew = !_obscureNew),
                   ),
                 ),
                 const SizedBox(height: 14),
 
-                // Konfirmasi Kata Sandi Baru
-                TextField(
+                // konfirmasi sandi
+                AuthTextField(
                   controller: _confirmPasswordController,
+                  icon: Icons.lock_outline,
+                  hint: 'Konfirmasi kata sandi baru',
                   obscureText: _obscureConfirm,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscureConfirm ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureConfirm ? Icons.visibility_off : Icons.visibility,
+                      color: Colors.grey,
                     ),
-                    hintText: 'Konfirmasi kata sandi baru',
-                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                    filled: true,
-                    fillColor: const Color(0xFFF2F3F5),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscureConfirm = !_obscureConfirm),
                   ),
                 ),
                 const SizedBox(height: 28),
 
-                // Tombol Simpan
-                SizedBox(
-                  height: 50,
-                  child: FilledButton(
-                    onPressed: _isLoading ? null : _simpanPassword,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Simpan Kata Sandi',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
+                // tombol simpan
+                PrimaryButton(
+                  text: 'Simpan Kata Sandi',
+                  isLoading: _isLoading,
+                  onPressed: _simpanPassword,
+                  fontSize: 15,
                 ),
               ],
             ),

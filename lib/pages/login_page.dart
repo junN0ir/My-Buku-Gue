@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
+import '../utils/email_validator.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_text_field.dart';
+import '../widgets/primary_button.dart';
 import 'forgot_password_page.dart';
 import 'home_page.dart';
 import 'register_page.dart';
@@ -24,11 +28,6 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  bool _isValidEmail(String email) {
-    final regex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-    return regex.hasMatch(email);
-  }
-
   Future<void> _masuk() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -43,7 +42,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    if (!_isValidEmail(email)) {
+    if (!isValidEmail(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Format email tidak valid (contoh: nama@email.com)'),
@@ -104,43 +103,19 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   const SizedBox(height: 20),
 
-                  // Logo & Brand
-                  Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/logomybookgweh-nobg.png',
-                          height: 90,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Icon(
-                            Icons.menu_book_rounded,
-                            color: primary,
-                            size: 48,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Image.asset(
-                          'assets/LogoTulisan-nobg.png',
-                          height: 56,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Text(
-                            'My Buku Gue',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: primary,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  // logo
+                  const AuthHeader(
+                    logoHeight: 90,
+                    titleHeight: 56,
+                    spacing: 14,
+                    fallbackIconSize: 48,
+                    fallbackFontSize: 22,
+                    fallbackLetterSpacing: 0.5,
                   ),
                   const SizedBox(height: 36),
 
-                  // Email
-                  _buildTextField(
+                  // email
+                  AuthTextField(
                     controller: _emailController,
                     icon: Icons.mail_outline,
                     hint: 'Masukkan email kamu',
@@ -148,15 +123,17 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Password
-                  _buildTextField(
+                  // password
+                  AuthTextField(
                     controller: _passwordController,
                     icon: Icons.lock_outline,
                     hint: 'Masukkan kata sandi',
                     obscureText: _obscurePassword,
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
                         color: Colors.grey,
                       ),
                       onPressed: () =>
@@ -164,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
 
-                  // Lupa Password link
+                  // lupa password
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
@@ -177,7 +154,8 @@ class _LoginPageState extends State<LoginPage> {
                         );
                       },
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 0, vertical: 8),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
@@ -192,44 +170,22 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Tombol Masuk
-                  SizedBox(
-                    height: 50,
-                    child: FilledButton(
-                      onPressed: _isLoading ? null : _masuk,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Masuk',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                    ),
+                  // tombol masuk
+                  PrimaryButton(
+                    text: 'Masuk',
+                    isLoading: _isLoading,
+                    onPressed: _masuk,
                   ),
                   const SizedBox(height: 28),
 
-                  // Belum punya akun? Daftar
+                  // link daftar
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'Belum punya akun? ',
-                        style: TextStyle(color: Colors.grey.shade700, fontSize: 13.5),
+                        style: TextStyle(
+                            color: Colors.grey.shade700, fontSize: 13.5),
                       ),
                       GestureDetector(
                         onTap: () {
@@ -256,34 +212,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required IconData icon,
-    required String hint,
-    bool obscureText = false,
-    TextInputType keyboardType = TextInputType.text,
-    Widget? suffixIcon,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: Colors.grey),
-        suffixIcon: suffixIcon,
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-        filled: true,
-        fillColor: const Color(0xFFF2F3F5),
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
         ),
       ),
     );

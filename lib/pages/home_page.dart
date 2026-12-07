@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/book.dart';
+import '../utils/favorite_helper.dart';
+import '../widgets/book_card.dart';
 import '../widgets/book_cover_image.dart';
+import '../widgets/book_search_bar.dart';
 import 'book_detail_page.dart';
 import 'favorite_page.dart';
 import 'profile_page.dart';
@@ -119,7 +122,12 @@ class _HomePageState extends State<HomePage> {
         children: [
           _buildHeader(),
           const SizedBox(height: 20),
-          _buildSearchBar(),
+          BookSearchBar(
+            onTap: () => setState(() {
+              _autoFocusSearch = true;
+              _selectedNavIndex = 1;
+            }),
+          ),
           const SizedBox(height: 24),
           _buildSectionHeader('Favorit', showSeeAll: true),
           const SizedBox(height: 12),
@@ -160,42 +168,6 @@ class _HomePageState extends State<HomePage> {
                   const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
         ),
       ],
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return GestureDetector(
-      onTap: () => setState(() {
-        _autoFocusSearch = true;
-        _selectedNavIndex = 1;
-      }),
-      child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: const [
-            Icon(Icons.search, color: Colors.grey),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Cari Judul, Penulis, Genre',
-                style: TextStyle(color: Colors.grey, fontSize: 14),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -358,7 +330,19 @@ class _HomePageState extends State<HomePage> {
 
     return Column(
       children: [
-        ...visibleBooks.map((book) => _buildBookCard(book)),
+        ...visibleBooks.map(
+          (book) => BookCard(
+            book: book,
+            onTap: () => _openDetail(book),
+            onFavoriteTap: () => toggleBookFavorite(
+              context: context,
+              book: book,
+              onStateChanged: () {
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+        ),
         if (hasMore)
           Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
@@ -395,102 +379,6 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildBookCard(Book book) {
-    return GestureDetector(
-      onTap: () => _openDetail(book),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildCover(book.cover, 64, 96),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      book.category,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(book.title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 15)),
-                  const SizedBox(height: 2),
-                  Text(book.author,
-                      style:
-                          TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${book.pages} halaman',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              icon: Icon(
-                book.isFavorite ? Icons.star : Icons.star_border,
-                color: book.isFavorite ? Colors.amber : Colors.grey.shade400,
-              ),
-              onPressed: () async {
-                final isFav = book.isFavorite;
-                setState(() {
-                  book.isFavorite = !isFav;
-                });
-                try {
-                  if (!isFav) {
-                    await DatabaseHelper.instance.addFavorite(book.id!);
-                  } else {
-                    await DatabaseHelper.instance.removeFavorite(book.id!);
-                  }
-                } catch (e) {
-                  if (mounted && context.mounted) {
-                    setState(() {
-                      book.isFavorite = isFav;
-                    });
-                    final pesan = DatabaseHelper.getFriendlyErrorMessage(e);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(pesan), backgroundColor: const Color(0xFF424242)),
-                    );
-                  }
-                }
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 

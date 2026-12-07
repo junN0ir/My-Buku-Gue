@@ -21,7 +21,7 @@ class BookApiService {
           final queryLower = cleanTitle.toLowerCase();
           for (final doc in docs) {
             final docTitle = (doc['title'] as String? ?? '').toLowerCase();
-            // Validasi: pastikan judul di OpenLibrary benar-benar relevan
+            // cek kecocokan judul
             if (docTitle.contains(queryLower) || queryLower.contains(docTitle)) {
               final coverId = doc['cover_i'];
               if (coverId != null && coverId is int && coverId > 0) {

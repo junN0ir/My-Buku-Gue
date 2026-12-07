@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../database/database_helper.dart';
+import '../utils/email_validator.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_text_field.dart';
+import '../widgets/primary_button.dart';
 import 'home_page.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -29,18 +33,16 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  bool _isValidEmail(String email) {
-    final regex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-    return regex.hasMatch(email);
-  }
-
   Future<void> _lanjutKePin() async {
     final username = _usernameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     final confirm = _confirmPasswordController.text;
 
-    if (username.isEmpty || email.isEmpty || password.isEmpty || confirm.isEmpty) {
+    if (username.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirm.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Semua kolom wajib diisi'),
@@ -50,7 +52,7 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
-    if (!_isValidEmail(email)) {
+    if (!isValidEmail(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Format email tidak valid (contoh: nama@email.com)'),
@@ -90,7 +92,8 @@ class _RegisterPageState extends State<RegisterPage> {
       if (exists) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Email sudah terdaftar. Silakan gunakan email lain atau masuk.'),
+            content: Text(
+                'Email sudah terdaftar. Silakan gunakan email lain atau masuk.'),
             backgroundColor: Color(0xFF424242),
           ),
         );
@@ -141,37 +144,7 @@ class _RegisterPageState extends State<RegisterPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        'assets/logomybookgweh-nobg.png',
-                        height: 80,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.menu_book_rounded,
-                          color: primary,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Image.asset(
-                        'assets/LogoTulisan-nobg.png',
-                        height: 48,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Text(
-                          'My Buku Gue',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const AuthHeader(),
                 const SizedBox(height: 24),
                 const Text(
                   'Buat Akun Baru',
@@ -180,16 +153,16 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 24),
 
-                // Nama Pengguna
-                _buildTextField(
+                // nama pengguna
+                AuthTextField(
                   controller: _usernameController,
                   icon: Icons.person_outline,
                   hint: 'Masukkan nama pengguna',
                 ),
                 const SizedBox(height: 14),
 
-                // Email
-                _buildTextField(
+                // email
+                AuthTextField(
                   controller: _emailController,
                   icon: Icons.mail_outline,
                   hint: 'Masukkan email kamu',
@@ -197,15 +170,17 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 14),
 
-                // Kata Sandi
-                _buildTextField(
+                // kata sandi
+                AuthTextField(
                   controller: _passwordController,
                   icon: Icons.lock_outline,
                   hint: 'Masukkan kata sandi (min. 6 karakter)',
                   obscureText: _obscurePassword,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
                       color: Colors.grey,
                     ),
                     onPressed: () =>
@@ -214,8 +189,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 14),
 
-                // Konfirmasi Kata Sandi
-                _buildTextField(
+                // konfirmasi sandi
+                AuthTextField(
                   controller: _confirmPasswordController,
                   icon: Icons.lock_outline,
                   hint: 'Konfirmasi kata sandi',
@@ -233,44 +208,22 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 28),
 
-                // Tombol Lanjut
-                SizedBox(
-                  height: 50,
-                  child: FilledButton(
-                    onPressed: _isLoading ? null : _lanjutKePin,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Lanjut',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
+                // tombol lanjut
+                PrimaryButton(
+                  text: 'Lanjut',
+                  isLoading: _isLoading,
+                  onPressed: _lanjutKePin,
                 ),
                 const SizedBox(height: 24),
 
-                // Sudah punya akun? Masuk
+                // link masuk
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Sudah punya akun? ',
-                      style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+                      style:
+                          TextStyle(color: Colors.grey.shade700, fontSize: 13),
                     ),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
@@ -289,34 +242,6 @@ class _RegisterPageState extends State<RegisterPage> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required IconData icon,
-    required String hint,
-    bool obscureText = false,
-    TextInputType keyboardType = TextInputType.text,
-    Widget? suffixIcon,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: Colors.grey),
-        suffixIcon: suffixIcon,
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-        filled: true,
-        fillColor: const Color(0xFFF2F3F5),
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
         ),
       ),
     );
@@ -438,8 +363,6 @@ class _RegisterPinPageState extends State<RegisterPinPage> {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -457,37 +380,7 @@ class _RegisterPinPageState extends State<RegisterPinPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        'assets/logomybookgweh-nobg.png',
-                        height: 80,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.menu_book_rounded,
-                          color: primary,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Image.asset(
-                        'assets/LogoTulisan-nobg.png',
-                        height: 48,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Text(
-                          'My Buku Gue',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const AuthHeader(),
                 const SizedBox(height: 24),
                 const Text(
                   'Buat PIN Akun',
@@ -506,8 +399,8 @@ class _RegisterPinPageState extends State<RegisterPinPage> {
                 ),
                 const SizedBox(height: 28),
 
-                // Buat PIN Keamanan 6 Digit
-                _buildTextField(
+                // pin 6 digit
+                AuthTextField(
                   controller: _pinController,
                   icon: Icons.dialpad_rounded,
                   hint: 'Buat 6 digit PIN (contoh: 123456)',
@@ -526,8 +419,8 @@ class _RegisterPinPageState extends State<RegisterPinPage> {
                 ),
                 const SizedBox(height: 14),
 
-                // Konfirmasi PIN Keamanan 6 Digit
-                _buildTextField(
+                // konfirmasi pin
+                AuthTextField(
                   controller: _confirmPinController,
                   icon: Icons.dialpad_rounded,
                   hint: 'Konfirmasi 6 digit PIN kamu',
@@ -537,84 +430,27 @@ class _RegisterPinPageState extends State<RegisterPinPage> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscureConfirmPin ? Icons.visibility_off : Icons.visibility,
+                      _obscureConfirmPin
+                          ? Icons.visibility_off
+                          : Icons.visibility,
                       color: Colors.grey,
                     ),
-                    onPressed: () =>
-                        setState(() => _obscureConfirmPin = !_obscureConfirmPin),
+                    onPressed: () => setState(
+                        () => _obscureConfirmPin = !_obscureConfirmPin),
                   ),
                 ),
                 const SizedBox(height: 28),
 
-                // Tombol Daftar Sekarang
-                SizedBox(
-                  height: 50,
-                  child: FilledButton(
-                    onPressed: _isLoading ? null : _daftar,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Daftar Sekarang',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
+                // tombol daftar
+                PrimaryButton(
+                  text: 'Daftar Sekarang',
+                  isLoading: _isLoading,
+                  onPressed: _daftar,
                 ),
                 const SizedBox(height: 24),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required IconData icon,
-    required String hint,
-    bool obscureText = false,
-    TextInputType keyboardType = TextInputType.text,
-    int? maxLength,
-    List<TextInputFormatter>? inputFormatters,
-    Widget? suffixIcon,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      maxLength: maxLength,
-      inputFormatters: inputFormatters,
-      buildCounter: maxLength != null
-          ? (context, {required currentLength, required isFocused, maxLength}) =>
-              null
-          : null,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: Colors.grey),
-        suffixIcon: suffixIcon,
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-        filled: true,
-        fillColor: const Color(0xFFF2F3F5),
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
         ),
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../database/database_helper.dart';
 import '../models/book.dart';
+import '../utils/favorite_helper.dart';
 import '../widgets/book_cover_image.dart';
 
 class BookDetailPage extends StatefulWidget {
@@ -85,28 +85,13 @@ class _BookDetailPageState extends State<BookDetailPage> {
                   ),
                   const Spacer(),
                   OutlinedButton.icon(
-                    onPressed: () async {
-                      final isFav = book.isFavorite;
-                      setState(() {
-                        book.isFavorite = !isFav;
-                      });
-                      try {
-                        if (!isFav) {
-                          await DatabaseHelper.instance.addFavorite(book.id!);
-                        } else {
-                          await DatabaseHelper.instance.removeFavorite(book.id!);
-                        }
-                      } catch (e) {
-                        if (!context.mounted) return;
-                        setState(() {
-                          book.isFavorite = isFav;
-                        });
-                        final pesan = DatabaseHelper.getFriendlyErrorMessage(e);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(pesan), backgroundColor: const Color(0xFF424242)),
-                        );
-                      }
-                    },
+                    onPressed: () => toggleBookFavorite(
+                      context: context,
+                      book: book,
+                      onStateChanged: () {
+                        if (mounted) setState(() {});
+                      },
+                    ),
                     icon: Icon(
                       book.isFavorite ? Icons.star : Icons.star_border,
                       size: 18,
